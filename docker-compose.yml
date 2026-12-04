@@ -1,0 +1,61 @@
+services:
+  # Base de Datos PostgreSQL (compatible en local; luego se cambia a YugabyteDB)
+  db:
+    image: postgres:16-alpine
+    container_name: papeleria-db
+    restart: always
+    environment:
+      POSTGRES_DB: papeleria_db
+      POSTGRES_USER: papeleria_user
+      POSTGRES_PASSWORD: papeleria_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./guia.sql:/docker-entrypoint-initdb.d/guia.sql
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U papeleria_user -d papeleria_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Backend Spring Boot
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: papeleria-backend
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/papeleria_db
+      SPRING_DATASOURCE_USERNAME: papeleria_user
+      SPRING_DATASOURCE_PASSWORD: papeleria_pass
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      # Configura estas variables para habilitar el envío real por Gmail:
+      # SPRING_MAIL_USERNAME: tu_correo@gmail.com
+      # SPRING_MAIL_PASSWORD: tu_contrasena_de_aplicacion
+    volumes:
+      - uploads_data:/app/uploads
+
+  # Frontend Angular + Nginx (se activa con: docker compose --profile frontend up)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: papeleria-frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    profiles:
+      - frontend
+
+volumes:
+  db_data:
+  uploads_data:
