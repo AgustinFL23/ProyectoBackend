@@ -10,6 +10,7 @@ frontend/.angular/
 
 # Entorno y sistema
 .env
+.env.render
 *.log
 .DS_Store
 

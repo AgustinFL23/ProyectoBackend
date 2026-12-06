@@ -46,6 +46,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/recuperar-password").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/v3/api-docs", "/error").permitAll()
                         .requestMatchers("/auth/**").authenticated()
+                        .requestMatchers("/empleados/**").hasRole("GERENTE")
 
                         .requestMatchers(HttpMethod.GET, "/productos/**").hasAnyRole("GERENTE", "DEPENDIENTE")
                         .requestMatchers(HttpMethod.POST, "/productos/**").hasRole("GERENTE")

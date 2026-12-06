@@ -5,6 +5,7 @@ import com.papeleria.dto.response.CajaSesionResponse;
 import com.papeleria.dto.response.CompraResponse;
 import com.papeleria.dto.response.DetalleCompraResponse;
 import com.papeleria.dto.response.DetalleVentaResponse;
+import com.papeleria.dto.response.EmpleadoAdminResponse;
 import com.papeleria.dto.response.EmpleadoResponse;
 import com.papeleria.dto.response.IncidenciaResponse;
 import com.papeleria.dto.response.ProductoResponse;
@@ -180,6 +181,20 @@ public final class DtoMapper {
                 e.getNombre(),
                 e.getEmail(),
                 e.getRol() != null ? e.getRol().name() : null
+        );
+    }
+
+    public static EmpleadoAdminResponse toAdminResponse(Empleado e) {
+        if (e == null) {
+            return null;
+        }
+        return new EmpleadoAdminResponse(
+                e.getIdEmpleado(),
+                e.getNombre(),
+                e.getEmail(),
+                e.getRol() != null ? e.getRol().name() : null,
+                e.getActivo(),
+                e.getFechaCreacion()
         );
     }
 
