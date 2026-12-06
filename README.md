@@ -226,4 +226,6 @@ Swagger documenta los detalles de cada endpoint.
 
 ## Estado del frontend
 
-El directorio `frontend/` contiene únicamente el Dockerfile base. Cuando se agregue el proyecto Angular, configura `CORS_ALLOWED_ORIGINS` con la URL pública del frontend y actualiza la URL del API en el build del cliente.
+El directorio `frontend/` contiene una aplicación Angular standalone conectada a la API: acceso y recuperación de contraseña, resumen, inventario, ventas, cajas, compras, proveedores, turnos, incidencias, archivos, correos y bitácora. Consulta `frontend/README.md` para instalarla, configurar la URL de API y ejecutarla localmente o con Docker.
+
+En desarrollo, `frontend/proxy.conf.json` redirige `/api` a `http://localhost:8080`. Para otros entornos, cambia `apiUrl` en `frontend/src/environments/environment.ts`. Si el frontend se sirve desde otro dominio, configura `CORS_ALLOWED_ORIGINS` en el backend con el origen exacto del cliente.
