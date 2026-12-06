@@ -1,5 +1,6 @@
 export type Role = 'GERENTE' | 'DEPENDIENTE';
 export interface Employee { idEmpleado: number; nombre: string; email: string; rol: Role; }
+export interface AdminEmployee extends Employee { activo: boolean; fechaCreacion: string; }
 export interface LoginResponse { token: string; tipo: string; empleado: Employee; }
 export interface Product { idProducto: number; codigoBarras: string; nombre: string; precioVentaSugerido: number; stockActual: number; stockMinimo: number; stockBajo: boolean; }
 export interface Supplier { idProveedor: number; nombreEmpresa: string; contactoNombre: string | null; telefono: string | null; email: string | null; }

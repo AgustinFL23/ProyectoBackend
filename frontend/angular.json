@@ -5,8 +5,12 @@
   "projects": { "papeleria": {
     "projectType": "application", "root": "", "sourceRoot": "src", "prefix": "app",
     "architect": {
-      "build": { "builder": "@angular/build:application", "options": { "browser": "src/main.ts", "index": "src/index.html", "tsConfig": "tsconfig.app.json", "styles": ["src/styles.css"], "assets": [] }, "configurations": { "production": { "budgets": [{ "type": "initial", "maximumWarning": "1.5mb", "maximumError": "3mb" }], "outputHashing": "all" }, "development": { "optimization": false, "extractLicenses": false, "sourceMap": true } }, "defaultConfiguration": "production" },
+      "build": { "builder": "@angular/build:application", "options": { "browser": "src/main.ts", "index": "src/index.html", "tsConfig": "tsconfig.app.json", "styles": ["src/styles.css"], "assets": [] }, "configurations": { "production": { "fileReplacements": [{ "replace": "src/environments/environment.ts", "with": "src/environments/environment.prod.ts" }], "budgets": [{ "type": "initial", "maximumWarning": "1.5mb", "maximumError": "3mb" }], "outputHashing": "all" }, "development": { "optimization": false, "extractLicenses": false, "sourceMap": true } }, "defaultConfiguration": "production" },
       "serve": { "builder": "@angular/build:dev-server", "options": { "proxyConfig": "proxy.conf.json" }, "configurations": { "production": { "buildTarget": "papeleria:build:production" }, "development": { "buildTarget": "papeleria:build:development" } }, "defaultConfiguration": "development" }
     }
-  } }
+  }
+},
+"cli": {
+  "analytics": false
+}
 }

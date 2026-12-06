@@ -15,7 +15,8 @@ export class ShellComponent {
     { path: '/', label: 'Resumen', icon: '⌂' }, { path: '/productos', label: 'Productos', icon: '▦' },
     { path: '/ventas', label: 'Ventas', icon: '$' }, { path: '/cajas', label: 'Cajas', icon: '▣' },
     { path: '/compras', label: 'Compras', icon: '↙', manager: true }, { path: '/proveedores', label: 'Proveedores', icon: '♧', manager: true },
-    { path: '/turnos', label: 'Turnos', icon: '◷', manager: true }, { path: '/incidencias', label: 'Incidencias', icon: '⚑', manager: true },
+    { path: '/turnos', label: 'Turnos', icon: '◷', manager: true }, { path: '/empleados', label: 'Empleados', icon: '◉', manager: true },
+    { path: '/incidencias', label: 'Incidencias', icon: '⚑', manager: true },
     { path: '/archivos', label: 'Archivos', icon: '▤', manager: true }, { path: '/correos', label: 'Correos', icon: '✉', manager: true },
     { path: '/bitacora', label: 'Bitácora', icon: '≋', manager: true },
   ];

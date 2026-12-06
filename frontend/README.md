@@ -5,7 +5,7 @@ Aplicación Angular standalone conectada a la API Spring Boot del proyecto. Usa 
 ## Requisitos
 
 - Node.js 22 LTS (y npm incluido).
-- Backend ejecutándose en `http://localhost:8080`, con su esquema y usuarios preparados.
+- Backend accesible en `https://proyectobackend-wtqe.onrender.com` (o cambia el proxy para usar uno local).
 
 ## Instalar y ejecutar en desarrollo
 
@@ -16,17 +16,16 @@ npm install
 npm start
 ```
 
-Abre `http://localhost:4200`. Angular usa `proxy.conf.json` para enviar las llamadas `/api` al backend en `http://localhost:8080`. Si el backend usa otro host o puerto, cambia `target` en ese archivo. La aplicación conserva `/api` porque el backend define `server.servlet.context-path=/api`.
+Abre `http://localhost:4200`. Angular usa `proxy.conf.json` para enviar las llamadas `/api` al backend en `https://proyectobackend-wtqe.onrender.com`. Si el backend usa otro host o puerto, cambia `target` en ese archivo. La aplicación conserva `/api` porque el backend define `server.servlet.context-path=/api`.
 
 ## URL base de API
 
-La URL se configura en `src/environments/environment.ts`, propiedad `apiUrl`. El valor incluido es `/api`:
+La URL se configura con dos archivos:
 
-- Para desarrollo, se recomienda conservar `/api` y cambiar el proxy según dónde escuche Spring Boot.
-- Para un backend remoto servido en el mismo dominio, usa su ruta pública con el prefijo `/api`.
-- Para un backend en otro dominio, usa la URL completa, por ejemplo `https://api.ejemplo.com/api`, y agrega el origen del frontend a `CORS_ALLOWED_ORIGINS` en el backend.
+- `src/environments/environment.ts` se usa con `ng serve` y conserva `apiUrl: '/api'` para pasar por el proxy.
+- `src/environments/environment.prod.ts` se usa con `npm run build` y apunta a la URL pública del backend.
 
-Como Angular compila la URL dentro del paquete, cualquier cambio debe hacerse antes de `npm start` o `npm run build`.
+El build de producción reemplaza `environment.ts` por `environment.prod.ts` mediante `fileReplacements` en `angular.json`. Si el backend cambia de dominio, actualiza `environment.prod.ts` y, si el frontend vive en otro origen, agrega ese origen a `CORS_ALLOWED_ORIGINS` en Render.
 
 ## Compilar y ejecutar con Docker
 
