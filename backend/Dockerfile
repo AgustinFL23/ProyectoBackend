@@ -18,12 +18,15 @@ RUN mvn clean package -DskipTests
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
-# Crear usuario no-root por seguridad
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
-USER appuser
+# Crear usuario no-root y directorio de uploads con permisos correctos
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup \
+    && mkdir -p /app/uploads \
+    && chown -R appuser:appgroup /app
 
 # Copiar artefacto JAR generado en la etapa de build
-COPY --from=build /app/target/*.jar app.jar
+COPY --from=build --chown=appuser:appgroup /app/target/*.jar app.jar
+
+USER appuser
 
 EXPOSE 8080
 
