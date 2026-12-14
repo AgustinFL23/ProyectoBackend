@@ -36,9 +36,12 @@ services:
       SPRING_DATASOURCE_USERNAME: papeleria_user
       SPRING_DATASOURCE_PASSWORD: papeleria_pass
       SPRING_JPA_HIBERNATE_DDL_AUTO: validate
-      # Configura estas variables para habilitar el envío real por Gmail:
-      # SPRING_MAIL_USERNAME: tu_correo@gmail.com
-      # SPRING_MAIL_PASSWORD: tu_contrasena_de_aplicacion
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-smtp}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Papelería}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
     volumes:
       - uploads_data:/app/uploads
 

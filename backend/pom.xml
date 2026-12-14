@@ -75,7 +75,7 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Mail Starter (Gmail SMTP) -->
+        <!-- Mail Starter (Gmail SMTP local; Brevo usa RestClient) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-mail</artifactId>

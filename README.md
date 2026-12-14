@@ -78,13 +78,30 @@ Cambia estas contraseñas antes de usar el sistema en producción.
 | `SPRING_JPA_HIBERNATE_DDL_AUTO` | Recomendada | Usar `validate`. |
 | `SPRING_JPA_SHOW_SQL` | No | `false` en producción. |
 | `JWT_SECRET` | Sí | Secreto para firmar JWT. En Render se genera automáticamente. |
-| `SPRING_MAIL_USERNAME` | Sí para correos | Cuenta de Gmail. |
-| `SPRING_MAIL_PASSWORD` | Sí para correos | Contraseña de aplicación de Gmail. |
+| `MAIL_PROVIDER` | Recomendada | `smtp` en local, `brevo` en Render. |
+| `MAIL_FROM` | Sí para correos | Remitente verificado en Brevo o cuenta de Gmail local. |
+| `MAIL_FROM_NAME` | No | Nombre visible del remitente. |
+| `BREVO_API_KEY` | Sí en Render | API key de Brevo. |
+| `SPRING_MAIL_USERNAME` | Solo local | Cuenta de Gmail para SMTP local. |
+| `SPRING_MAIL_PASSWORD` | Solo local | Contraseña de aplicación de Gmail. |
 | `CORS_ALLOWED_ORIGINS` | Según frontend | `*` para permitir cualquier origen o una lista separada por comas. |
 | `FILE_UPLOAD_DIR` | No | Directorio de archivos. En Render Free usar `/tmp/uploads`. |
 | `JAVA_TOOL_OPTIONS` | No | En Render Free: `-XX:MaxRAMPercentage=70.0`. |
 
 El archivo `.env` local no se sube a Git ni se lee automáticamente en Render. En Render las variables se configuran en **Environment** o se importan desde un `.env`.
+
+## Correo: Gmail local y Brevo en Render
+
+El backend soporta dos transportes de correo:
+
+- **Local:** Gmail SMTP con `MAIL_PROVIDER=smtp`, `SPRING_MAIL_USERNAME` y `SPRING_MAIL_PASSWORD`.
+- **Render:** Brevo por API HTTPS con `MAIL_PROVIDER=brevo`, `BREVO_API_KEY` y `MAIL_FROM`.
+
+Render Free bloquea los puertos SMTP `25`, `465` y `587`; por eso producción usa Brevo, que funciona por HTTPS en el puerto 443. No configures el SMTP relay de Brevo en Render Free.
+
+`EmailService` mantiene la misma lógica de negocio y delega el envío en `SmtpEmailSender` o `BrevoEmailSender` según `MAIL_PROVIDER`. El remitente de `MAIL_FROM` debe estar verificado en Brevo. El plan gratuito permite 300 correos por día.
+
+Los adjuntos se envían en Base64. Brevo acepta una lista específica de extensiones y limita el tamaño total del mensaje; el backend valida el archivo antes de enviarlo.
 
 ## Base de datos en Neon
 
@@ -130,8 +147,8 @@ El repositorio incluye `render.yaml` para desplegar el backend como **Web Servic
    - `SPRING_DATASOURCE_URL`
    - `SPRING_DATASOURCE_USERNAME`
    - `SPRING_DATASOURCE_PASSWORD`
-   - `SPRING_MAIL_USERNAME`
-   - `SPRING_MAIL_PASSWORD`
+   - `BREVO_API_KEY`
+   - `MAIL_FROM`
    - `CORS_ALLOWED_ORIGINS`
 6. Render genera `JWT_SECRET`.
 7. Espera el deploy y abre la URL pública.
@@ -152,7 +169,7 @@ https://papeleria-backend.onrender.com/api/swagger-ui.html
    - **Dockerfile Path:** `Dockerfile`
    - **Plan:** Free
    - **Health Check Path:** `/api/v3/api-docs`
-4. Agrega las variables de entorno de la tabla anterior.
+4. Agrega las variables de entorno de la tabla anterior. En Render configura `MAIL_PROVIDER=brevo`, `BREVO_API_KEY` y `MAIL_FROM`; no uses Gmail SMTP en Render Free.
 5. Despliega.
 
 ## CORS
@@ -229,6 +246,7 @@ Reglas:
 - **512 MB de RAM.** El servicio puede reiniciarse si se queda sin memoria.
 - **Se suspende tras 15 minutos sin tráfico.** La primera petición puede tardar en despertar.
 - **Sin disco persistente.** Los archivos subidos se pierden al reiniciar o redeploy.
+- **SMTP saliente bloqueado.** Render Free bloquea los puertos `25`, `465` y `587`; usa Brevo por HTTPS.
 - Para archivos persistentes, usa un disco de Render (plan pago), S3/Cloud Storage o un volumen externo.
 - Si usas disco persistente, cambia `FILE_UPLOAD_DIR` al punto de montaje, por ejemplo `/var/data/uploads`.
 
@@ -288,7 +306,8 @@ Swagger documenta los detalles de cada endpoint.
 
 - No subas `.env`, credenciales ni el archivo de conexión de Neon al repositorio.
 - Rota cualquier contraseña que haya estado expuesta.
-- Configura `JWT_SECRET`, la contraseña de la base y la contraseña de aplicación de Gmail en Render.
+- Configura `JWT_SECRET`, la contraseña de la base y la API key de Brevo en Render.
+- Rota la contraseña de aplicación de Gmail si se usó en local y no la subas al repositorio.
 - Usa HTTPS; Render lo proporciona automáticamente.
 - Revisa los roles en `SecurityConfig` antes de exponer nuevos módulos.
 - CORS abierto no reemplaza la autenticación: todas las rutas privadas siguen validando JWT.

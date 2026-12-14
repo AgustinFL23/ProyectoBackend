@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/emails")
 @RequiredArgsConstructor
-@Tag(name = "Correos", description = "Envío de correos mediante SMTP de Gmail")
+@Tag(name = "Correos", description = "Envío de correos mediante Gmail SMTP local o Brevo en Render")
 public class EmailController {
 
     private final EmailService emailService;
@@ -24,7 +24,7 @@ public class EmailController {
         boolean enviado = emailService.enviar(request.destinatario(), request.asunto(), request.cuerpo());
         return new EmailResponse(enviado, enviado
                 ? "Correo enviado correctamente"
-                : "No se pudo enviar el correo. Verifica las credenciales SMTP");
+                : "No se pudo enviar el correo. Revisa la configuración del proveedor de correo");
     }
 
     @PostMapping("/alerta-stock")
@@ -33,7 +33,7 @@ public class EmailController {
         boolean enviado = emailService.enviarAlertaStockBajo(request.destinatario());
         return new EmailResponse(enviado, enviado
                 ? "Alerta de stock enviada correctamente"
-                : "No se pudo enviar la alerta. Verifica las credenciales SMTP");
+                : "No se pudo enviar la alerta. Revisa la configuración del proveedor de correo");
     }
 
     @PostMapping("/adjunto")
@@ -45,6 +45,6 @@ public class EmailController {
         boolean enviado = emailService.enviarConAdjunto(destinatario, asunto, cuerpo, archivo);
         return new EmailResponse(enviado, enviado
                 ? "Correo con adjunto enviado correctamente"
-                : "No se pudo enviar el correo con adjunto. Verifica las credenciales SMTP y el archivo");
+                : "No se pudo enviar el correo con adjunto. Revisa la configuración del proveedor y el archivo");
     }
 }

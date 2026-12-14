@@ -5,16 +5,7 @@ import com.papeleria.entity.Producto;
 import com.papeleria.entity.Proveedor;
 import com.papeleria.exception.ResourceNotFoundException;
 import com.papeleria.repository.ProductoRepository;
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.mail.MailException;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.nio.file.Files;
@@ -23,54 +14,22 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
 public class EmailService {
 
-    private final JavaMailSender mailSender;
+    private final EmailSender emailSender;
     private final FileStorageService fileStorageService;
     private final ProductoRepository productoRepository;
 
-    @Value("${spring.mail.username:}")
-    private String remitente;
-
     public boolean enviar(String destinatario, String asunto, String cuerpo) {
-        try {
-            SimpleMailMessage mensaje = new SimpleMailMessage();
-            if (remitente != null && !remitente.isBlank()) {
-                mensaje.setFrom(remitente);
-            }
-            mensaje.setTo(destinatario);
-            mensaje.setSubject(asunto);
-            mensaje.setText(cuerpo);
-            mailSender.send(mensaje);
-            return true;
-        } catch (MailException e) {
-            log.error("No se pudo enviar el correo a {}: {}", destinatario, e.getMessage());
-            return false;
-        }
+        return emailSender.enviar(destinatario, asunto, cuerpo, null, null);
     }
 
     public boolean enviarConAdjunto(String destinatario, String asunto, String cuerpo, String nombreArchivo) {
-        try {
-            Path archivo = fileStorageService.resolverSeguro(nombreArchivo);
-            if (!Files.exists(archivo)) {
-                throw new ResourceNotFoundException("Archivo no encontrado: " + nombreArchivo);
-            }
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            if (remitente != null && !remitente.isBlank()) {
-                helper.setFrom(remitente);
-            }
-            helper.setTo(destinatario);
-            helper.setSubject(asunto);
-            helper.setText(cuerpo);
-            helper.addAttachment(nombreArchivo, new FileSystemResource(archivo));
-            mailSender.send(message);
-            return true;
-        } catch (MessagingException | MailException e) {
-            log.error("No se pudo enviar el correo con adjunto a {}: {}", destinatario, e.getMessage());
-            return false;
+        Path archivo = fileStorageService.resolverSeguro(nombreArchivo);
+        if (!Files.exists(archivo)) {
+            throw new ResourceNotFoundException("Archivo no encontrado: " + nombreArchivo);
         }
+        return emailSender.enviar(destinatario, asunto, cuerpo, archivo, nombreArchivo);
     }
 
     public boolean enviarAlertaStockBajo(String destinatario) {
