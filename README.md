@@ -272,6 +272,7 @@ curl -X POST https://<tu-servicio>.onrender.com/api/auth/login \
 | GET/POST/PUT/DELETE | `/api/proveedores/**` | Proveedores |
 | GET/POST | `/api/compras/**` | Compras |
 | GET/POST | `/api/ventas/**` | Ventas |
+| GET | `/api/ventas/{id}/pdf` | Descargar comprobante no fiscal de venta en PDF |
 | GET/POST/PUT | `/api/cajas/**` | Cajas |
 | GET/POST/PUT/DELETE | `/api/turnos/**` | Turnos |
 | GET/POST/DELETE | `/api/incidencias/**` | Incidencias |
