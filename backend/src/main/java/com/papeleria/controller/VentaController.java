@@ -2,12 +2,15 @@ package com.papeleria.controller;
 
 import com.papeleria.dto.request.VentaRequest;
 import com.papeleria.dto.response.VentaResponse;
+import com.papeleria.service.ComprobanteVentaPdfService;
 import com.papeleria.service.VentaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +23,7 @@ import java.util.List;
 public class VentaController {
 
     private final VentaService ventaService;
+    private final ComprobanteVentaPdfService comprobanteVentaPdfService;
 
     @GetMapping
     @Operation(summary = "Listar ventas")
@@ -31,6 +35,16 @@ public class VentaController {
     @Operation(summary = "Obtener venta por id")
     public VentaResponse obtener(@PathVariable Integer id) {
         return ventaService.obtener(id);
+    }
+
+    @GetMapping(value = "/{id}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    @Operation(summary = "Descargar comprobante PDF de una venta")
+    public ResponseEntity<byte[]> comprobantePdf(@PathVariable Integer id) {
+        byte[] pdf = comprobanteVentaPdfService.generar(id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"comprobante-venta-" + id + ".pdf\"")
+                .body(pdf);
     }
 
     @GetMapping("/sesion/{idSesion}")
